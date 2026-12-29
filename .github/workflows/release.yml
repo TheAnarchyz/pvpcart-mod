@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.jar'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          JAR=$(ls *.jar | head -n1)
+          TAG="pvpcart-v1"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$JAR" --title "PvPCart standalone mod" --notes "Standalone Fabric mod port of Vanta Client's PvPCart (pvp cart) module. Requires Fabric API; works alongside Vanta Client."
+          else
+            gh release upload "$TAG" "$JAR" --clobber
+          fi
